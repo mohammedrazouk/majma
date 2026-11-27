@@ -1,0 +1,11 @@
+ALTER TABLE "Student"
+ADD COLUMN "isOrphan" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "fatherIsMartyr" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "illness" VARCHAR(500) NOT NULL DEFAULT 'لا يوجد',
+ADD COLUMN "fatherProfession" VARCHAR(160);
+
+ALTER TABLE "StudentApplication"
+ADD COLUMN "isOrphan" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "fatherIsMartyr" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "illness" VARCHAR(500) NOT NULL DEFAULT 'لا يوجد',
+ADD COLUMN "fatherProfession" VARCHAR(160);

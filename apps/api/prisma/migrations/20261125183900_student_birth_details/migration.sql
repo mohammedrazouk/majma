@@ -1,0 +1,17 @@
+ALTER TABLE "Student"
+ADD COLUMN "firstName" VARCHAR(160),
+ADD COLUMN "fatherName" VARCHAR(160),
+ADD COLUMN "surname" VARCHAR(160),
+ADD COLUMN "motherName" VARCHAR(160),
+ADD COLUMN "birthDate" DATE,
+ADD COLUMN "birthPlace" VARCHAR(120),
+ADD COLUMN "birthGovernorate" VARCHAR(120);
+
+ALTER TABLE "StudentApplication"
+ADD COLUMN "firstName" VARCHAR(160),
+ADD COLUMN "fatherName" VARCHAR(160),
+ADD COLUMN "surname" VARCHAR(160),
+ADD COLUMN "motherName" VARCHAR(160),
+ADD COLUMN "birthDate" DATE,
+ADD COLUMN "birthPlace" VARCHAR(120),
+ADD COLUMN "birthGovernorate" VARCHAR(120);

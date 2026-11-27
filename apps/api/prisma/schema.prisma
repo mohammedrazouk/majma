@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GenderGroup {
+  BOYS
+  GIRLS
+}
+
+enum StudentGender {
+  MALE
+  FEMALE
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+}
+
+enum AcademicQualification {
+  PRIMARY
+  PREPARATORY
+  SECONDARY
+  INSTITUTE
+  BACHELORS
+  DIPLOMA
+  MASTERS
+  DOCTORATE
+}
+
+enum QuranControlMode {
+  FULL_CERTIFICATE
+  PARTIAL
+}
+
+model Center {
+  id                   String                @id @default(cuid())
+  serialNumber         Int                   @unique @default(autoincrement())
+  name                 String                @db.VarChar(120)
+  slug                 String                @unique @db.VarChar(80)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  departments          Department[]
+  classes              SchoolClass[]
+  students             Student[]
+  employees            Employee[]
+  studentApplications  StudentApplication[]
+  employeeApplications EmployeeApplication[]
+  supervisor           CenterSupervisor?
+}
+
+model CenterSupervisor {
+  id           String   @id @default(cuid())
+  centerId     String   @unique
+  username     String   @unique @db.VarChar(120)
+  passwordHash String   @db.VarChar(180)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  center       Center   @relation(fields: [centerId], references: [id], onDelete: Cascade)
+}
+
+model Department {
+  id                   String                @id @default(cuid())
+  centerId             String
+  name                 String                @db.VarChar(120)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  center               Center                @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  employees            Employee[]
+  employeeApplications EmployeeApplication[]
+
+  @@unique([centerId, name])
+  @@index([centerId])
+}
+
+model SchoolClass {
+  id           String    @id @default(cuid())
+  serialNumber Int       @unique @default(autoincrement())
+  centerId     String
+  name         String    @db.VarChar(120)
+  sortOrder    Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  center       Center    @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  sections     Section[]
+
+  @@unique([centerId, name])
+  @@index([centerId, sortOrder])
+}
+
+model Section {
+  id          String       @id @default(cuid())
+  classId     String
+  name        String       @db.VarChar(120)
+  capacity    Int?
+  genderGroup GenderGroup?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  schoolClass SchoolClass  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  students    Student[]
+
+  @@unique([classId, name])
+  @@index([classId])
+}
+
+model Student {
+  id                          String              @id @default(cuid())
+  serialNumber                Int                 @unique @default(autoincrement())
+  centerId                    String
+  sectionId                   String
+  sourceApplicationId         String?             @unique
+  fullName                    String              @db.VarChar(160)
+  firstName                   String?             @db.VarChar(160)
+  fatherName                  String?             @db.VarChar(160)
+  surname                     String?             @db.VarChar(160)
+  motherName                  String?             @db.VarChar(160)
+  birthDate                   DateTime?           @db.Date
+  birthPlace                  String?             @db.VarChar(120)
+  birthGovernorate            String?             @db.VarChar(120)
+  gender                      StudentGender?
+  residence                   String?             @db.VarChar(240)
+  guardianPhone               String              @db.VarChar(30)
+  notes                       String?             @db.Text
+  isOrphan                    Boolean             @default(false)
+  fatherIsMartyr              Boolean             @default(false)
+  illness                     String              @default("لا يوجد") @db.VarChar(500)
+  fatherProfession            String?             @db.VarChar(160)
+  photoDataUrl                String?             @db.Text
+  registrationDocumentDataUrl String?             @db.Text
+  isActive                    Boolean             @default(true)
+  createdAt                   DateTime            @default(now())
+  updatedAt                   DateTime            @updatedAt
+  center                      Center              @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  section                     Section             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  sourceApplication           StudentApplication? @relation(fields: [sourceApplicationId], references: [id], onDelete: SetNull)
+
+  @@index([centerId, fullName])
+  @@index([sectionId])
+}
+
+model Employee {
+  id                  String               @id @default(cuid())
+  centerId            String
+  departmentId        String?
+  sourceApplicationId String?              @unique
+  employeeProfileId   String?
+  fullName            String               @db.VarChar(160)
+  phone               String               @db.VarChar(30)
+  email               String?              @db.VarChar(254)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  center              Center               @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  department          Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  sourceApplication   EmployeeApplication? @relation(fields: [sourceApplicationId], references: [id], onDelete: SetNull)
+  employeeProfile     EmployeeProfile?     @relation(fields: [employeeProfileId], references: [id], onDelete: SetNull)
+
+  @@index([centerId, fullName])
+  @@index([departmentId])
+  @@unique([centerId, employeeProfileId])
+}
+
+model EmployeeProfile {
+  id                           String                 @id @default(cuid())
+  serialNumber                 Int                    @unique @default(autoincrement())
+  sourceApplicationId          String?                @unique
+  fullName                     String                 @db.VarChar(160)
+  firstName                    String                 @db.VarChar(160)
+  fatherName                   String                 @db.VarChar(160)
+  surname                      String                 @db.VarChar(160)
+  motherName                   String                 @db.VarChar(160)
+  gender                       StudentGender
+  birthPlace                   String                 @db.VarChar(120)
+  birthDate                    DateTime               @db.Date
+  residence                    String                 @db.VarChar(240)
+  phone                        String                 @db.VarChar(30)
+  email                        String                 @db.VarChar(254)
+  academicQualification        AcademicQualification
+  academicSpecialization       String                 @db.VarChar(160)
+  universityName               String                 @db.VarChar(180)
+  quranControlMode             QuranControlMode
+  quranControlledParts         Int
+  quranMemorizedParts          Int
+  hasQuranIjazah               Boolean
+  quranIjazahParts             Int
+  currentWork                  String                 @db.VarChar(200)
+  shariaExperience             String                 @db.Text
+  maritalStatus                MaritalStatus?
+  childrenCount                Int?
+  wifeFullName                 String?                @db.VarChar(160)
+  nationalNumber               String?                @db.VarChar(32)
+  photoDataUrl                 String?                @db.Text
+  identityDocumentDataUrl      String                 @db.Text
+  academicCertificateDataUrl   String                 @db.Text
+  isActive                     Boolean                @default(true)
+  createdAt                    DateTime               @default(now())
+  updatedAt                    DateTime               @updatedAt
+  sourceApplication            EmployeeApplication?   @relation(fields: [sourceApplicationId], references: [id], onDelete: SetNull)
+  centerEmployees              Employee[]
+
+  @@index([fullName])
+}
+
+model StudentApplication {
+  id                          String            @id @default(cuid())
+  centerId                    String
+  fullName                    String            @db.VarChar(160)
+  firstName                   String?           @db.VarChar(160)
+  fatherName                  String?           @db.VarChar(160)
+  surname                     String?           @db.VarChar(160)
+  motherName                  String?           @db.VarChar(160)
+  birthDate                   DateTime?         @db.Date
+  birthPlace                  String?           @db.VarChar(120)
+  birthGovernorate            String?           @db.VarChar(120)
+  gender                      StudentGender?
+  residence                   String?           @db.VarChar(240)
+  guardianPhone               String            @db.VarChar(30)
+  notes                       String?           @db.Text
+  isOrphan                    Boolean           @default(false)
+  fatherIsMartyr              Boolean           @default(false)
+  illness                     String            @default("لا يوجد") @db.VarChar(500)
+  fatherProfession            String?           @db.VarChar(160)
+  requestedGrade              Int?
+  photoDataUrl                String?           @db.Text
+  registrationDocumentDataUrl String?           @db.Text
+  status                      ApplicationStatus @default(PENDING)
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  center                      Center            @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  createdStudent              Student?
+
+  @@index([centerId, status, createdAt])
+}
+
+model EmployeeApplication {
+  id              String            @id @default(cuid())
+  centerId        String?
+  departmentId    String?
+  fullName        String            @db.VarChar(160)
+  phone           String            @db.VarChar(30)
+  email           String?           @db.VarChar(254)
+  firstName                    String?                @db.VarChar(160)
+  fatherName                   String?                @db.VarChar(160)
+  surname                      String?                @db.VarChar(160)
+  motherName                   String?                @db.VarChar(160)
+  gender                       StudentGender?
+  birthPlace                   String?                @db.VarChar(120)
+  birthDate                    DateTime?              @db.Date
+  residence                    String?                @db.VarChar(240)
+  academicQualification        AcademicQualification?
+  academicSpecialization       String?                @db.VarChar(160)
+  universityName               String?                @db.VarChar(180)
+  quranControlMode             QuranControlMode?
+  quranControlledParts         Int?
+  quranMemorizedParts          Int?
+  hasQuranIjazah               Boolean?
+  quranIjazahParts             Int?
+  currentWork                  String?                @db.VarChar(200)
+  shariaExperience             String?                @db.Text
+  maritalStatus                MaritalStatus?
+  childrenCount                Int?
+  wifeFullName                 String?                @db.VarChar(160)
+  nationalNumber               String?                @db.VarChar(32)
+  photoDataUrl                 String?                @db.Text
+  identityDocumentDataUrl      String?                @db.Text
+  academicCertificateDataUrl   String?                @db.Text
+  status          ApplicationStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  center          Center?           @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  department      Department?       @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdEmployee Employee?
+  createdProfile  EmployeeProfile?
+
+  @@index([centerId, status, createdAt])
+  @@index([departmentId])
+}
