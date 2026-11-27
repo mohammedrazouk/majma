@@ -114,6 +114,14 @@ COMMIT;
 - Web: `http://localhost:3000`
 - pgAdmin: `http://localhost:5050`
 
+## معاينة ثابتة على GitHub Pages
+
+ينشر GitHub Actions محتويات `docs/` تلقائيًا عند الدفع إلى فرع `main`. المعاينة ثابتة
+للقراءة فقط، وتستخدم بيانات توضيحية ولا تتصل بواجهة API أو قاعدة البيانات.
+
+- رابط المعاينة: `https://mohammedrazouk.github.io/majma/`
+- في إعدادات المستودع، اختر **Settings → Pages → Build and deployment → GitHub Actions**.
+
 في pgAdmin أضف خادمًا بعنوان `postgres` عند الاتصال من داخل شبكة Docker،
 أو `localhost` عند الاتصال من جهاز التطوير. المنفذ الافتراضي هو `5432`.
 

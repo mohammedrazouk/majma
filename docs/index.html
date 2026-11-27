@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="معاينة ثابتة للقراءة فقط لمنصة إدارة مجمع الإمام النووي."
+    />
+    <title>معاينة لوحة الإدارة | مجمع الإمام النووي</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Tahoma, Arial, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        background: #fff;
+        border-left: 1px solid #e2e8f0;
+        padding: 22px 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 7px 20px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 13px;
+        background: #047857;
+        color: #fff;
+        font-size: 19px;
+        font-weight: 800;
+      }
+
+      .brand strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .brand small,
+      .muted {
+        color: #64748b;
+      }
+
+      .brand small {
+        display: block;
+        margin-top: 5px;
+        font-size: 11px;
+      }
+
+      .nav-group {
+        margin-top: 20px;
+      }
+
+      .nav-group h2 {
+        padding: 0 10px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .nav-group ul {
+        display: grid;
+        gap: 4px;
+        padding: 0;
+        margin: 8px 0 0;
+        list-style: none;
+      }
+
+      .nav-group a,
+      .disabled-link {
+        display: block;
+        padding: 10px 11px;
+        border-radius: 9px;
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .nav-group a:hover,
+      .nav-group a.active {
+        background: #ecfdf5;
+        color: #047857;
+        font-weight: 700;
+      }
+
+      .disabled-link {
+        color: #94a3b8;
+      }
+
+      .disabled-link span {
+        margin-right: 5px;
+        font-size: 10px;
+      }
+
+      .content {
+        min-width: 0;
+      }
+
+      .topbar {
+        min-height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 30px;
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .topbar-label {
+        color: #475569;
+        font-size: 12px;
+      }
+
+      .topbar-label strong {
+        color: #0f172a;
+      }
+
+      .demo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        border: 1px solid #fde68a;
+        border-radius: 999px;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .demo-badge::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f59e0b;
+        content: "";
+      }
+
+      main {
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        padding: 32px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #047857;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 32px);
+        letter-spacing: -0.5px;
+      }
+
+      .intro {
+        margin: 10px 0 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.9;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 25px;
+      }
+
+      .stat,
+      .panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgb(15 23 42 / 3%);
+      }
+
+      .stat {
+        padding: 18px;
+      }
+
+      .stat span {
+        color: #64748b;
+        font-size: 12px;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 28px;
+      }
+
+      .stat small {
+        display: block;
+        margin-top: 5px;
+        color: #94a3b8;
+        font-size: 10px;
+      }
+
+      .panel {
+        padding: 20px;
+        margin-top: 18px;
+        scroll-margin-top: 18px;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .panel-heading p {
+        margin: 6px 0 0;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.7;
+      }
+
+      .small-badge {
+        flex: 0 0 auto;
+        padding: 6px 9px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 10px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 11px;
+      }
+
+      th {
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      td {
+        color: #334155;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 10px;
+      }
+
+      .grid-two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        font-size: 11px;
+      }
+
+      .list li:last-child {
+        border-bottom: 0;
+      }
+
+      .notice {
+        padding: 12px 14px;
+        border: 1px solid #d1fae5;
+        border-radius: 10px;
+        background: #f0fdf4;
+        color: #166534;
+        font-size: 11px;
+        line-height: 1.8;
+      }
+
+      footer {
+        padding: 24px 4px 8px;
+        color: #94a3b8;
+        font-size: 10px;
+        line-height: 1.8;
+      }
+
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: 230px minmax(0, 1fr);
+        }
+
+        main {
+          padding: 24px 18px;
+        }
+
+        .topbar {
+          padding: 14px 18px;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+          padding: 14px;
+          border-left: 0;
+          border-bottom: 1px solid #e2e8f0;
+        }
+
+        .brand {
+          padding-bottom: 13px;
+        }
+
+        .nav-group {
+          margin-top: 13px;
+        }
+
+        .nav-group ul {
+          display: flex;
+          overflow-x: auto;
+          padding-bottom: 4px;
+        }
+
+        .nav-group li {
+          flex: 0 0 auto;
+        }
+
+        .nav-group a,
+        .disabled-link {
+          padding: 8px 10px;
+          border: 1px solid #f1f5f9;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        main {
+          padding: 22px 14px;
+        }
+
+        .grid-two {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .stats {
+          gap: 9px;
+        }
+
+        .stat {
+          padding: 14px;
+        }
+
+        .panel {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">م</div>
+          <div>
+            <strong>مجمع الإمام النووي</strong>
+            <small>منصة الإدارة والأرشفة</small>
+          </div>
+        </div>
+
+        <nav aria-label="قائمة أقسام المعاينة">
+          <section class="nav-group">
+            <h2>إدارة بيانات المجمع</h2>
+            <ul>
+              <li><a href="#centers">إدارة المراكز</a></li>
+              <li><a href="#classes">إدارة الصفوف والشعب</a></li>
+              <li><a href="#applications">طلبات الطلاب الجدد</a></li>
+              <li><a href="#employees">إدارة الموظفين</a></li>
+              <li><a href="#employment">طلبات التوظيف</a></li>
+              <li><a href="#downloads">تحميل ملف إكسل الطلاب</a></li>
+              <li><a href="#downloads">تحميل ملف إكسل الموظفين</a></li>
+              <li><span class="disabled-link">إدارة الصلاحيات <span>لاحقًا</span></span></li>
+            </ul>
+          </section>
+
+          <section class="nav-group">
+            <h2>إدارة بيانات المركز</h2>
+            <ul>
+              <li><a class="active" href="#students">إدارة متابعة الطلاب</a></li>
+              <li><a href="#applications">طلبات الطلاب الجدد</a></li>
+              <li><a href="#classes">معلومات الصفوف والشعب</a></li>
+              <li><a href="#downloads">تحميل ملف إكسل الطلاب (خاص بالمركز)</a></li>
+              <li><a href="#downloads">تحميل ملف إكسل الموظفين (خاص بالمركز)</a></li>
+              <li><a href="#registration">رابط إضافة الطلاب الجدد</a></li>
+            </ul>
+          </section>
+        </nav>
+      </aside>
+
+      <div class="content">
+        <header class="topbar">
+          <span class="topbar-label">المركز النشط: <strong>مركز النور التعليمي</strong></span>
+          <span class="demo-badge">معاينة ثابتة — للعرض فقط</span>
+        </header>
+
+        <main>
+          <section aria-labelledby="page-title">
+            <p class="eyebrow">إدارة بيانات المركز</p>
+            <h1 id="page-title">لوحة متابعة الطلاب</h1>
+            <p class="intro">
+              نظرة عامة على بيانات المركز والطلاب والصفوف والشعب. جميع المعلومات في هذه الصفحة
+              تجريبية وغير مرتبطة بقاعدة بيانات.
+            </p>
+          </section>
+
+          <section class="stats" aria-label="ملخص المركز">
+            <article class="stat">
+              <span>إجمالي الطلاب</span>
+              <strong>٦</strong>
+              <small>في المركز المحدد</small>
+            </article>
+            <article class="stat">
+              <span>الصفوف والشعب</span>
+              <strong>٥</strong>
+              <small>بيانات توضيحية</small>
+            </article>
+            <article class="stat">
+              <span>الذكور</span>
+              <strong>٤</strong>
+              <small>حسب نوع الشعبة</small>
+            </article>
+            <article class="stat">
+              <span>الإناث</span>
+              <strong>٢</strong>
+              <small>حسب نوع الشعبة</small>
+            </article>
+          </section>
+
+          <section class="panel" id="students" aria-labelledby="students-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="students-title">قائمة الطلاب</h2>
+                <p>عينة شكلية من سجل الطلاب في المركز.</p>
+              </div>
+              <span class="small-badge">بيانات تجريبية</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>اسم الطالب</th>
+                    <th>الصف</th>
+                    <th>الشعبة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>١٠٠١</td>
+                    <td>طالب تجريبي أول</td>
+                    <td>الصف الأول</td>
+                    <td>الشعبة أ</td>
+                    <td><span class="status">نشط</span></td>
+                  </tr>
+                  <tr>
+                    <td>١٠٠٢</td>
+                    <td>طالب تجريبي ثانٍ</td>
+                    <td>الصف الثاني</td>
+                    <td>الشعبة ب</td>
+                    <td><span class="status">نشط</span></td>
+                  </tr>
+                  <tr>
+                    <td>١٠٠٣</td>
+                    <td>طالبة تجريبية</td>
+                    <td>الصف الأول</td>
+                    <td>الشعبة ب</td>
+                    <td><span class="status">نشط</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="grid-two">
+            <section class="panel" id="centers" aria-labelledby="centers-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="centers-title">المراكز</h2>
+                  <p>عرض توضيحي لبيانات المراكز.</p>
+                </div>
+              </div>
+              <ul class="list">
+                <li><span>مركز النور التعليمي</span><span class="muted">٤ طلاب</span></li>
+                <li><span>مركز الهدى</span><span class="muted">بيانات تجريبية</span></li>
+              </ul>
+            </section>
+
+            <section class="panel" id="classes" aria-labelledby="classes-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="classes-title">الصفوف والشعب</h2>
+                  <p>ملخص تعليمي توضيحي للمركز.</p>
+                </div>
+              </div>
+              <ul class="list">
+                <li><span>الصف الأول — الشعبة أ</span><span class="muted">٣ طلاب</span></li>
+                <li><span>الصف الثاني — الشعبة ب</span><span class="muted">٣ طلاب</span></li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="grid-two">
+            <section class="panel" id="applications" aria-labelledby="applications-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="applications-title">طلبات الطلاب الجدد</h2>
+                  <p>حالة شكلية للعرض فقط.</p>
+                </div>
+                <span class="small-badge">طلبان تجريبيان</span>
+              </div>
+              <ul class="list">
+                <li><span>طلب طالب تجريبي</span><span class="muted">بانتظار المراجعة</span></li>
+                <li><span>طلب طالبة تجريبية</span><span class="muted">بانتظار المراجعة</span></li>
+              </ul>
+            </section>
+
+            <section class="panel" id="employees" aria-labelledby="employees-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="employees-title">إدارة الموظفين</h2>
+                  <p>عينة من سجلات الموظفين التوضيحية.</p>
+                </div>
+              </div>
+              <ul class="list">
+                <li><span>موظف تجريبي أول</span><span class="muted">نشط</span></li>
+                <li><span>موظفة تجريبية</span><span class="muted">نشطة</span></li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="grid-two">
+            <section class="panel" id="employment" aria-labelledby="employment-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="employment-title">طلبات التوظيف</h2>
+                  <p>محتوى تجريبي لا يتضمن بيانات أشخاص حقيقيين.</p>
+                </div>
+              </div>
+              <div class="notice">المراجعة والاعتماد غير متاحين في نسخة العرض الثابتة.</div>
+            </section>
+
+            <section class="panel" id="downloads" aria-labelledby="downloads-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="downloads-title">تحميل الملفات</h2>
+                  <p>روابط التنزيل معطلة في هذه المعاينة.</p>
+                </div>
+              </div>
+              <div class="notice">المعاينة لا تنشئ ملفات ولا تتصل بخادم أو قاعدة بيانات.</div>
+            </section>
+          </div>
+
+          <section class="panel" id="registration" aria-labelledby="registration-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="registration-title">رابط إضافة الطلاب الجدد</h2>
+                <p>نموذج التسجيل غير متاح في نسخة العرض.</p>
+              </div>
+            </div>
+            <div class="notice">هذه الصفحة للعرض فقط؛ لا ترسل طلبات ولا تحفظ معلومات.</div>
+          </section>
+
+          <footer>
+            معاينة ثابتة للعرض فقط. الأسماء والأرقام الواردة أمثلة تجريبية، ولا توجد نماذج تفاعلية
+            أو عمليات حفظ أو اتصال بقاعدة البيانات.
+          </footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
