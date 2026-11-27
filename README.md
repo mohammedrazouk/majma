@@ -119,7 +119,7 @@ COMMIT;
 ينشر GitHub Actions محتويات `docs/` تلقائيًا عند الدفع إلى فرع `main`. المعاينة ثابتة
 للقراءة فقط، وتستخدم بيانات توضيحية ولا تتصل بواجهة API أو قاعدة البيانات.
 
-- رابط المعاينة: `https://mohammedrazouk.github.io/majma/`
+- رابط المعاينة: `https://mohammedrazouk.github.io/majma/docs/`
 - في إعدادات المستودع، اختر **Settings → Pages → Build and deployment → GitHub Actions**.
 
 في pgAdmin أضف خادمًا بعنوان `postgres` عند الاتصال من داخل شبكة Docker،
